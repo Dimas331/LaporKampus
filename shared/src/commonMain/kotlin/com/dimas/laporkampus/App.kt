@@ -2,17 +2,22 @@ package com.dimas.laporkampus
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
-import com.dimas.laporkampus.data.PenyimpananLaporan
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dimas.laporkampus.data.LaporanApi
+import com.dimas.laporkampus.data.Sumber
+import com.dimas.laporkampus.data.SumberLaporanJaringan
+import com.dimas.laporkampus.data.buatClient
 import com.dimas.laporkampus.model.Laporan
 import com.dimas.laporkampus.model.StatusLaporan
+import com.dimas.laporkampus.ui.DaftarScreen
+import com.dimas.laporkampus.ui.DaftarViewModel
 import com.dimas.laporkampus.ui.FormLaporanScreen
-import com.dimas.laporkampus.ui.LayarUtama
+import com.dimas.laporkampus.ui.FormLaporanViewModel
 import com.dimas.laporkampus.ui.latihan.LatihanScreen
 import com.dimas.laporkampus.ui.profile.ProfileScreen
 
@@ -35,20 +40,36 @@ enum class Layar { Daftar, Form, Profil, Latihan }
 @Preview
 fun App() {
     MaterialTheme {
-        val daftar by PenyimpananLaporan.daftar.collectAsState()
+        // Satu sumber untuk seluruh aplikasi. Ganti baris ini ke
+        // remember { SumberLaporanPalsu() } kalau sedang offline.
+        val sumber: Sumber<Laporan> = remember {
+            SumberLaporanJaringan(LaporanApi(buatClient()))
+        }
         var layar by remember { mutableStateOf(Layar.Daftar) }
+        var segarkan by remember { mutableStateOf(0) }
 
         when (layar) {
-            Layar.Daftar -> LayarUtama(
-                semua = daftar,
-                onTambah = { layar = Layar.Form },
-                onProfil = { layar = Layar.Profil },
-                onLatihan = { layar = Layar.Latihan },
-            )
-            Layar.Form -> FormLaporanScreen(
-                onSelesai = { layar = Layar.Daftar },
-                onBatal = { layar = Layar.Daftar },
-            )
+            Layar.Daftar -> {
+                val vm = viewModel { DaftarViewModel(sumber) }
+                DaftarScreen(
+                    vm = vm,
+                    bukaForm = { layar = Layar.Form },
+                    segarkan = segarkan,
+                    onProfil = { layar = Layar.Profil },
+                    onLatihan = { layar = Layar.Latihan },
+                )
+            }
+            Layar.Form -> {
+                val vm = viewModel { FormLaporanViewModel(sumber) }
+                FormLaporanScreen(
+                    vm = vm,
+                    onSelesai = {
+                        segarkan++
+                        layar = Layar.Daftar
+                    },
+                    onBatal = { layar = Layar.Daftar },
+                )
+            }
             Layar.Profil -> ProfileScreen(onKembali = { layar = Layar.Daftar })
             Layar.Latihan -> LatihanScreen(onKembali = { layar = Layar.Daftar })
         }

@@ -1,0 +1,16 @@
+-- artiStatus --
+200 -> Berhasil
+201 -> Berhasil
+301 -> Dialihkan ke alamat lain
+404 -> Permintaan salah di sisi klien
+500 -> Server sedang bermasalah
+-- ignoreUnknownKeys --
+mati: JsonDecodingException: Unexpected JSON token at offset 38: Encountered an unknown key 'body' at path: $
+hidup: LaporanDto(id=1, userId=1, judul=AC mati, status=Baru, petugas=null, catatan=null)
+keLaporan: Laporan(id=1, judul=AC mati, lokasi=Pengguna #1, fotoUrl=null, status=Baru, deskripsi=)
+-- GET semua --
+jumlah=100, pertama=LaporanDto(id=1, userId=1, judul=sunt aut facere repellat provident occaecati excepturi optio reprehenderit, status=Baru, petugas=null, catatan=null)
+-- GET satu (id 1) --
+hasil=LaporanDto(id=1, userId=1, judul=sunt aut facere repellat provident occaecati excepturi optio reprehenderit, status=Baru, petugas=null, catatan=null)
+-- POST --
+hasil=LaporanDto(id=101, userId=1, judul=AC mati, status=Baru, petugas=null, catatan=null)

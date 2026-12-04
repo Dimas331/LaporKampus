@@ -7,14 +7,13 @@ data class FormLaporanUiState(
     val prioritas: Int = 3,
     val sedangMengirim: Boolean = false,
     val pesan: String? = null,
+    val terkirim: Boolean = false,
 ) {
-    // Dihitung, bukan disimpan. Jadi mustahil tombol aktif saat isian belum valid.
     val bisaKirim: Boolean
         get() = judul.trim().length >= 3 &&
             lokasi.isNotBlank() &&
             !sedangMengirim
 
-    // Pesan galat hanya muncul kalau pengguna sudah mulai mengetik tapi judulnya kurang.
     val galatJudul: String?
         get() = if (judul.isNotEmpty() && judul.trim().length < 3) {
             "Judul minimal 3 huruf"

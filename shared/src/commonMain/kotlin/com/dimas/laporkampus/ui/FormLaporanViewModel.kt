@@ -2,41 +2,52 @@ package com.dimas.laporkampus.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dimas.laporkampus.data.PenyimpananLaporan
-import kotlinx.coroutines.delay
+import com.dimas.laporkampus.data.Sumber
+import com.dimas.laporkampus.data.pesanUntuk
+import com.dimas.laporkampus.model.Laporan
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class FormLaporanViewModel : ViewModel() {
-    // Private: hanya ViewModel yang boleh mengubah.
-    private val _uiState = MutableStateFlow(FormLaporanUiState())
+fun FormLaporanUiState.keLaporan() = Laporan(
+    id = 0,
+    judul = judul.trim(),
+    lokasi = lokasi.trim(),
+    fotoUrl = null,
+    deskripsi = deskripsi.trim(),
+)
 
-    // Publik: layar hanya boleh membaca.
+class FormLaporanViewModel(
+    private val sumber: Sumber<Laporan>,
+) : ViewModel() {
+    private val _uiState = MutableStateFlow(FormLaporanUiState())
     val uiState = _uiState.asStateFlow()
 
     fun ubahJudul(teks: String) =
-        _uiState.update { it.copy(judul = teks.take(40), pesan = null) }
+        _uiState.update { it.copy(judul = teks.take(40), pesan = null, terkirim = false) }
 
     fun ubahLokasi(teks: String) =
-        _uiState.update { it.copy(lokasi = teks, pesan = null) }
+        _uiState.update { it.copy(lokasi = teks, pesan = null, terkirim = false) }
 
     fun ubahDeskripsi(teks: String) =
-        _uiState.update { it.copy(deskripsi = teks, pesan = null) }
+        _uiState.update { it.copy(deskripsi = teks, pesan = null, terkirim = false) }
 
     fun kirim() {
-        if (!_uiState.value.bisaKirim) return
+        val state = _uiState.value
+        if (!state.bisaKirim) return
         viewModelScope.launch {
-            _uiState.update { it.copy(sedangMengirim = true) }
-            delay(800) // Modul 6: diganti panggilan server
-            val state = _uiState.value
-            PenyimpananLaporan.tambah(
-                judul = state.judul.trim(),
-                lokasi = state.lokasi.trim(),
-                deskripsi = state.deskripsi.trim(),
-            )
-            _uiState.value = FormLaporanUiState(pesan = "Laporan terkirim")
+            _uiState.value = state.copy(sedangMengirim = true, pesan = null, terkirim = false)
+            _uiState.value = try {
+                sumber.kirim(state.keLaporan())
+                FormLaporanUiState(pesan = "Laporan terkirim", terkirim = true)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Isi form dibiarkan, pengguna tinggal tekan Kirim lagi.
+                state.copy(pesan = pesanUntuk(e), sedangMengirim = false)
+            }
         }
     }
 

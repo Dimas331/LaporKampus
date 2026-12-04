@@ -18,11 +18,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun FormLaporanScreen(
-    vm: FormLaporanViewModel = viewModel { FormLaporanViewModel() },
+    vm: FormLaporanViewModel,
     onSelesai: () -> Unit = {},
     onBatal: () -> Unit = {},
 ) {
@@ -52,9 +51,16 @@ fun FormLaporanScreen(
             OutlinedButton(onClick = vm::kosongkan) { Text("Kosongkan") }
         }
 
-        state.pesan?.let {
-            Text(it, color = MaterialTheme.colorScheme.primary)
-            OutlinedButton(onClick = onSelesai) { Text("Lihat daftar") }
+        if (state.terkirim) {
+            Text(
+                text = state.pesan ?: "Laporan terkirim",
+                color = MaterialTheme.colorScheme.primary,
+            )
+            OutlinedButton(onClick = onSelesai) { Text("Kembali ke daftar") }
+        } else {
+            state.pesan?.let {
+                Text(it, color = MaterialTheme.colorScheme.error)
+            }
         }
     }
 }
