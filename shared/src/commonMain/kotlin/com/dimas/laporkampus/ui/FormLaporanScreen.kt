@@ -13,6 +13,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -26,6 +27,12 @@ fun FormLaporanScreen(
     onBatal: () -> Unit = {},
 ) {
     val state by vm.uiState.collectAsState()
+
+    // Begitu laporan terkirim, kembali otomatis ke daftar.
+    // Efek samping aman ditaruh di LaunchedEffect, bukan di badan composable.
+    LaunchedEffect(state.terkirim) {
+        if (state.terkirim) onSelesai()
+    }
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),

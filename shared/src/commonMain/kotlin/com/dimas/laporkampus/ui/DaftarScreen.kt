@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 fun DaftarScreen(
     vm: DaftarViewModel,
     bukaForm: () -> Unit,
+    bukaDetail: (Int) -> Unit = {},
     segarkan: Int = 0,
     onProfil: () -> Unit = {},
     onLatihan: () -> Unit = {},
@@ -37,6 +38,7 @@ fun DaftarScreen(
         is DaftarUiState.Berhasil -> LayarUtama(
             semua = s.laporan,
             onTambah = bukaForm,
+            onPilih = { bukaDetail(it.id) },
             onProfil = onProfil,
             onLatihan = onLatihan,
         )

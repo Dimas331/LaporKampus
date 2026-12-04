@@ -1,23 +1,45 @@
 package com.dimas.laporkampus
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.dimas.laporkampus.data.LaporanApi
 import com.dimas.laporkampus.data.Sumber
 import com.dimas.laporkampus.data.SumberLaporanJaringan
 import com.dimas.laporkampus.data.buatClient
 import com.dimas.laporkampus.model.Laporan
 import com.dimas.laporkampus.model.StatusLaporan
+import com.dimas.laporkampus.nav.RuteAsisten
+import com.dimas.laporkampus.nav.RuteBeranda
+import com.dimas.laporkampus.nav.RuteDetail
+import com.dimas.laporkampus.nav.RuteForm
+import com.dimas.laporkampus.nav.RuteProfil
+import com.dimas.laporkampus.nav.TAB
+import com.dimas.laporkampus.nav.pindahTab
 import com.dimas.laporkampus.ui.DaftarScreen
 import com.dimas.laporkampus.ui.DaftarViewModel
+import com.dimas.laporkampus.ui.DetailViewModel
 import com.dimas.laporkampus.ui.FormLaporanScreen
 import com.dimas.laporkampus.ui.FormLaporanViewModel
+import com.dimas.laporkampus.ui.LayarDetail
 import com.dimas.laporkampus.ui.latihan.LatihanScreen
 import com.dimas.laporkampus.ui.profile.ProfileScreen
 
@@ -34,44 +56,79 @@ fun contohLaporan(): List<Laporan> = listOf(
     Laporan(10, "Lampu toilet mati", "GKU 1", null),
 )
 
-enum class Layar { Daftar, Form, Profil, Latihan }
-
 @Composable
 @Preview
 fun App() {
     MaterialTheme {
-        // Satu sumber untuk seluruh aplikasi. Ganti baris ini ke
-        // remember { SumberLaporanPalsu() } kalau sedang offline.
+        // Satu sumber untuk seluruh aplikasi. Ganti ke SumberLaporanPalsu()
+        // kalau sedang offline.
         val sumber: Sumber<Laporan> = remember {
             SumberLaporanJaringan(LaporanApi(buatClient()))
         }
-        var layar by remember { mutableStateOf(Layar.Daftar) }
-        var segarkan by remember { mutableStateOf(0) }
+        val nav = rememberNavController()
+        var segarkan by remember { mutableIntStateOf(0) }
+        val entry by nav.currentBackStackEntryAsState()
+        val ruteAktif = entry?.destination
+        val tampilkanTab = ruteAktif?.hasRoute(RuteBeranda::class) == true ||
+            ruteAktif?.hasRoute(RuteAsisten::class) == true ||
+            ruteAktif?.hasRoute(RuteProfil::class) == true
 
-        when (layar) {
-            Layar.Daftar -> {
-                val vm = viewModel { DaftarViewModel(sumber) }
-                DaftarScreen(
-                    vm = vm,
-                    bukaForm = { layar = Layar.Form },
-                    segarkan = segarkan,
-                    onProfil = { layar = Layar.Profil },
-                    onLatihan = { layar = Layar.Latihan },
-                )
+        Scaffold(
+            bottomBar = {
+                if (tampilkanTab) {
+                    NavigationBar {
+                        TAB.forEach { tab ->
+                            NavigationBarItem(
+                                selected = ruteAktif.hasRoute(tab.rute::class),
+                                onClick = { pindahTab(nav, tab.rute) },
+                                icon = { Text(tab.ikon) },
+                                label = { Text(tab.label) },
+                            )
+                        }
+                    }
+                }
+            },
+        ) { padding ->
+            NavHost(
+                navController = nav,
+                startDestination = RuteBeranda,
+                modifier = Modifier.padding(padding),
+            ) {
+                composable<RuteBeranda> {
+                    val vm = viewModel { DaftarViewModel(sumber) }
+                    DaftarScreen(
+                        vm = vm,
+                        bukaForm = { nav.navigate(RuteForm) },
+                        bukaDetail = { id -> nav.navigate(RuteDetail(id)) },
+                        segarkan = segarkan,
+                        onProfil = { pindahTab(nav, RuteProfil) },
+                        onLatihan = { pindahTab(nav, RuteAsisten) },
+                    )
+                }
+                composable<RuteDetail> { e ->
+                    val rute = e.toRoute<RuteDetail>()
+                    val vm = viewModel { DetailViewModel(rute.id, sumber) }
+                    val state by vm.uiState.collectAsState()
+                    LayarDetail(state, kembali = { nav.popBackStack() })
+                }
+                composable<RuteForm> {
+                    val vm = viewModel { FormLaporanViewModel(sumber) }
+                    FormLaporanScreen(
+                        vm = vm,
+                        onSelesai = {
+                            segarkan++
+                            nav.popBackStack()
+                        },
+                        onBatal = { nav.popBackStack() },
+                    )
+                }
+                composable<RuteAsisten> {
+                    LatihanScreen(onKembali = { pindahTab(nav, RuteBeranda) })
+                }
+                composable<RuteProfil> {
+                    ProfileScreen(onKembali = { pindahTab(nav, RuteBeranda) })
+                }
             }
-            Layar.Form -> {
-                val vm = viewModel { FormLaporanViewModel(sumber) }
-                FormLaporanScreen(
-                    vm = vm,
-                    onSelesai = {
-                        segarkan++
-                        layar = Layar.Daftar
-                    },
-                    onBatal = { layar = Layar.Daftar },
-                )
-            }
-            Layar.Profil -> ProfileScreen(onKembali = { layar = Layar.Daftar })
-            Layar.Latihan -> LatihanScreen(onKembali = { layar = Layar.Daftar })
         }
     }
 }

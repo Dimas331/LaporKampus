@@ -22,6 +22,7 @@ import com.dimas.laporkampus.model.StatusLaporan
 fun LayarUtama(
     semua: List<Laporan>,
     onTambah: () -> Unit = {},
+    onPilih: (Laporan) -> Unit = {},
     onProfil: () -> Unit = {},
     onLatihan: () -> Unit = {},
 ) {
@@ -54,7 +55,7 @@ fun LayarUtama(
                 color = Color.Gray,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
-            DaftarLaporan(terbaru, onPilih = {})
+            DaftarLaporan(terbaru, onPilih = onPilih)
         }
     }
 }

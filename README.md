@@ -9,6 +9,27 @@ This is a Kotlin Multiplatform project targeting Android, Desktop (JVM).
     Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
     folder is the appropriate location.
 
+## Alamat API
+
+Aplikasi memakai API publik JSONPlaceholder: `https://jsonplaceholder.typicode.com`
+(endpoint yang dipakai: `GET /posts`, `GET /posts/{id}`, `POST /posts`).
+
+## Peta navigasi
+
+```
+Beranda (RuteBeranda)
+  -> ketuk kartu -----> Detail (RuteDetail(id))   membawa id laporan
+  -> tombol + --------> Form (RuteForm)
+  -> tab Asisten -----> Asisten (RuteAsisten)
+  -> tab Profil ------> Profil (RuteProfil)
+
+Detail -> Kembali  : popBackStack ke Beranda
+Form   -> terkirim : popBackStack ke Beranda (form dibuang dari tumpukan)
+Tab bawah          : popUpTo(start) + saveState + launchSingleTop + restoreState
+```
+
+Lima rute wajib Bank Proyek: daftar, detail, form, fitur AI (Asisten), dan profil.
+
 ### Running the apps
 
 Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
