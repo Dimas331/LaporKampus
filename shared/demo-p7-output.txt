@@ -1,0 +1,22 @@
+-- simpan dua kali --
+LaporanEntity(id=8, judul=Kursi patah, lokasi=GKU 2 R305, deskripsi=, status=Baru, petugas=null, catatan=null, fotoUrl=null)
+LaporanEntity(id=7, judul=AC mati, lokasi=GKU 1 R201, deskripsi=AC tidak dingin, status=Diproses, petugas=Pak Joko, catatan=null, fotoUrl=null)
+-- simpan id 7 lagi (INSERT OR REPLACE) --
+jumlah=2
+LaporanEntity(id=8, judul=Kursi patah, lokasi=GKU 2 R305, deskripsi=, status=Baru, petugas=null, catatan=null, fotoUrl=null)
+LaporanEntity(id=7, judul=AC mati total, lokasi=GKU 1 R201, deskripsi=Sudah diperbaiki, status=Selesai, petugas=null, catatan=Filter dibersihkan, fotoUrl=null)
+-- tipe kolom buatan SQLDelight --
+id=Long, judul=String, petugas=null
+keLaporan=Laporan(id=8, judul=Kursi patah, lokasi=GKU 2 R305, fotoUrl=null, status=Baru, deskripsi=)
+-- draf otomatis --
+ambil=Draf(id=1, judul=Lampu mati, lokasi=GKU 3, deskripsi=Lampu koridor)
+setelah hapus=null
+-- urutan segarkan saat offline --
+data awal=2
+benar: server gagal, database tetap 2
+dibalik: setelah hapusSemua lalu gagal, database=0
+-- repository offline --
+semua()=[Laporan(id=1, judul=Proyektor mati, lokasi=GKU 1, fotoUrl=null, status=Baru, deskripsi=)]
+pantauSemua().first()=[Laporan(id=1, judul=Proyektor mati, lokasi=GKU 1, fotoUrl=null, status=Baru, deskripsi=)]
+-- buka ulang berkas database --
+jumlah setelah reopen=1

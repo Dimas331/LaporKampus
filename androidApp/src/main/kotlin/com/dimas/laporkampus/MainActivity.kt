@@ -4,22 +4,19 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.tooling.preview.Preview
+import com.dimas.laporkampus.data.DriverFactory
+import com.dimas.laporkampus.db.LaporKampusDb
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
+        // Driver dibuat sekali di level aplikasi, sama seperti HttpClient.
+        val db = LaporKampusDb(DriverFactory(applicationContext).createDriver())
+
         setContent {
-            App()
+            App(db)
         }
     }
-}
-
-@Preview
-@Composable
-fun AppAndroidPreview() {
-    App()
 }

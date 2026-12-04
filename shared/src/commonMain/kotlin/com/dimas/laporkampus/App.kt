@@ -13,7 +13,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
@@ -22,9 +21,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.dimas.laporkampus.data.LaporanApi
-import com.dimas.laporkampus.data.Sumber
-import com.dimas.laporkampus.data.SumberLaporanJaringan
+import com.dimas.laporkampus.data.PenyimpananDraf
+import com.dimas.laporkampus.data.SumberLaporanOffline
 import com.dimas.laporkampus.data.buatClient
+import com.dimas.laporkampus.db.LaporKampusDb
 import com.dimas.laporkampus.model.Laporan
 import com.dimas.laporkampus.model.StatusLaporan
 import com.dimas.laporkampus.nav.RuteAsisten
@@ -57,14 +57,13 @@ fun contohLaporan(): List<Laporan> = listOf(
 )
 
 @Composable
-@Preview
-fun App() {
+fun App(db: LaporKampusDb) {
     MaterialTheme {
-        // Satu sumber untuk seluruh aplikasi. Ganti ke SumberLaporanPalsu()
-        // kalau sedang offline.
-        val sumber: Sumber<Laporan> = remember {
-            SumberLaporanJaringan(LaporanApi(buatClient()))
+        // Database jadi satu sumber kebenaran. Jaringan cuma menyegarkan isinya.
+        val sumber = remember {
+            SumberLaporanOffline(db, LaporanApi(buatClient()))
         }
+        val penyimpananDraf = remember { PenyimpananDraf(db) }
         val nav = rememberNavController()
         var segarkan by remember { mutableIntStateOf(0) }
         val entry by nav.currentBackStackEntryAsState()
@@ -112,7 +111,7 @@ fun App() {
                     LayarDetail(state, kembali = { nav.popBackStack() })
                 }
                 composable<RuteForm> {
-                    val vm = viewModel { FormLaporanViewModel(sumber) }
+                    val vm = viewModel { FormLaporanViewModel(sumber, penyimpananDraf) }
                     FormLaporanScreen(
                         vm = vm,
                         onSelesai = {

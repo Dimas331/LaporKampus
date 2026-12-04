@@ -1,18 +1,24 @@
 package com.dimas.laporkampus.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -24,26 +30,46 @@ fun DaftarScreen(
     onProfil: () -> Unit = {},
     onLatihan: () -> Unit = {},
 ) {
-    val state by vm.uiState.collectAsState()
+    val laporan by vm.laporan.collectAsState()
+    val pesan by vm.pesan.collectAsState()
+    val memuat by vm.memuat.collectAsState()
 
-    // Dipakai setelah form berhasil mengirim, supaya daftar dimuat ulang.
+    // Dipakai setelah form berhasil mengirim.
     LaunchedEffect(segarkan) {
-        if (segarkan > 0) vm.muat()
+        if (segarkan > 0) vm.segarkan()
     }
 
-    when (val s = state) {
-        DaftarUiState.Memuat -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    when {
+        memuat && laporan.isEmpty() -> Box(
+            Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
             CircularProgressIndicator()
         }
-        is DaftarUiState.Berhasil -> LayarUtama(
-            semua = s.laporan,
-            onTambah = bukaForm,
-            onPilih = { bukaDetail(it.id) },
-            onProfil = onProfil,
-            onLatihan = onLatihan,
-        )
-        is DaftarUiState.Gagal -> PesanGagal(s.pesan, vm::muat)
-        DaftarUiState.Kosong -> PesanKosong(vm::muat)
+        laporan.isEmpty() && pesan != null -> PesanGagal(pesan!!, vm::segarkan)
+        laporan.isEmpty() -> PesanKosong(vm::segarkan)
+        else -> Column(Modifier.fillMaxSize()) {
+            pesan?.let { teks ->
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                        .background(Color(0xFFF6EDCF))
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(teks, Modifier.weight(1f))
+                    TextButton(onClick = vm::segarkan) { Text("Coba lagi") }
+                }
+            }
+            Box(Modifier.weight(1f)) {
+                LayarUtama(
+                    semua = laporan,
+                    onTambah = bukaForm,
+                    onPilih = { bukaDetail(it.id) },
+                    onProfil = onProfil,
+                    onLatihan = onLatihan,
+                )
+            }
+        }
     }
 }
 
@@ -55,7 +81,7 @@ private fun PesanGagal(pesan: String, onCobaLagi: () -> Unit) {
         verticalArrangement = Arrangement.Center,
     ) {
         Text(pesan)
-        Button(onClick = onCobaLagi, modifier = Modifier) { Text("Coba lagi") }
+        Button(onClick = onCobaLagi) { Text("Coba lagi") }
     }
 }
 

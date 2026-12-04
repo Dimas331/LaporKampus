@@ -14,6 +14,10 @@ interface Sumber<T> {
     suspend fun ambil(id: Int): T
     fun pantau(id: Int): Flow<T>
     suspend fun kirim(baru: T): T
+
+    // Default: sumber yang belum offline tetap bisa dipakai layar daftar.
+    fun pantauSemua(): Flow<List<T>> = flow { emit(semua()) }
+    suspend fun segarkan() = Unit
 }
 
 fun contohLaporan(id: Int) = Laporan(id, "Proyektor mati", "GKU 1 R201", null)

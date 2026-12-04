@@ -14,6 +14,22 @@ This is a Kotlin Multiplatform project targeting Android, Desktop (JVM).
 Aplikasi memakai API publik JSONPlaceholder: `https://jsonplaceholder.typicode.com`
 (endpoint yang dipakai: `GET /posts`, `GET /posts/{id}`, `POST /posts`).
 
+## Penyimpanan lokal dan offline-first
+
+Aplikasi menyimpan laporan di SQLite lewat SQLDelight, jadi daftar terakhir tetap tampil
+saat mode pesawat. Jaringan hanya menyegarkan isi database.
+
+- Skema: `shared/src/commonMain/sqldelight/com/dimas/laporkampus/db/Laporan.sq` (tabel
+  `LaporanEntity`) dan `Draf.sq` (tabel `Draf`).
+- Driver: Android memakai `AndroidSqliteDriver`, desktop memakai berkas `laporkampus.db`.
+- Alur: `SumberLaporanOffline.pantauSemua()` membaca database sebagai Flow, lalu
+  `segarkan()` mengambil data server dan menulisnya ke database dalam satu transaksi.
+- Draf form disimpan otomatis 500 ms setelah berhenti mengetik.
+- Uji offline: buka aplikasi sekali saat online, tutup, nyalakan mode pesawat, lalu buka
+  lagi. Daftar terakhir tetap tampil dengan pesan "Offline. Menampilkan data terakhir."
+
+![Mode pesawat, daftar terakhir tetap tampil](screenshot-p7-offline.png)
+
 ## Peta navigasi
 
 ```
