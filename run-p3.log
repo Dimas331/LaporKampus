@@ -35,3 +35,20 @@ Reusing configuration cache.
 > Task :desktopApp:classes UP-TO-DATE
 > Task :desktopApp:jar UP-TO-DATE
 > Task :desktopApp:run
+> Task :desktopApp:run FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':desktopApp:run' (registered by plugin 'org.jetbrains.compose').
+> Process 'command 'C:\Users\lenovo\.gradle\jdks\azul_systems__inc_-21-amd64-windows.2\bin\java.exe'' finished with non-zero exit value -1 (NTSTATUS 0xFFFFFFFF)
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 18m 1s
+17 actionable tasks: 3 executed, 14 up-to-date
+Configuration cache entry reused.

@@ -1,0 +1,16 @@
+-- StateFlow urutan asli --
+UI menggambar: ''
+UI menggambar: 'AC'
+UI menggambar: 'AC mati'
+-- StateFlow urutan diubah --
+UI menggambar: ''
+UI menggambar: 'AC'
+UI menggambar: 'AC mati'
+UI menggambar: 'AC'
+-- Aturan bisaKirim --
+kosong: bisaKirim=false, galat=null
+judul 'AC': bisaKirim=false, galat=Judul minimal 3 huruf
+judul 'AC mati': bisaKirim=true, galat=null
+-- PenyimpananLaporan --
+sebelum=10, sesudah=11
+terakhir=Laporan(id=11, judul=AC mati, lokasi=GKU 2 R305, fotoUrl=null, status=Baru, deskripsi=Proyektor tidak menyala)

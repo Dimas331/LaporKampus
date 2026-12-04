@@ -6,4 +6,5 @@ data class Laporan(
     val lokasi: String,
     val fotoUrl: String?,
     val status: StatusLaporan = StatusLaporan.Baru,
+    val deskripsi: String = "",
 )
