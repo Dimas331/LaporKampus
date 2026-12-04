@@ -7,8 +7,8 @@ NIM: 124140029
 
 ### 1. Tautan commit dan target yang dijalankan
 
-- Repository: `<ISI_URL_REPO_GITHUB>`
-- Commit: `<ISI_URL_COMMIT>`
+- Repository: https://github.com/Dimas331/LaporKampus
+- Commit: https://github.com/Dimas331/LaporKampus/commit/3f53c0b
 - Target yang dijalankan: **Desktop (JVM)** dengan perintah `./gradlew :desktopApp:run`
 - Tampilan saat berjalan: lihat `screenshot-desktop.png`
 
