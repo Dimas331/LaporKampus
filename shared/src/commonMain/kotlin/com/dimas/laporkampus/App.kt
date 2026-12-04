@@ -34,6 +34,10 @@ import com.dimas.laporkampus.nav.RuteForm
 import com.dimas.laporkampus.nav.RuteProfil
 import com.dimas.laporkampus.nav.TAB
 import com.dimas.laporkampus.nav.pindahTab
+import com.dimas.laporkampus.platform.Pemberitahu
+import com.dimas.laporkampus.platform.PemberitahuPalsu
+import com.dimas.laporkampus.platform.PenyediaLokasi
+import com.dimas.laporkampus.platform.PenyediaLokasiPalsu
 import com.dimas.laporkampus.ui.DaftarScreen
 import com.dimas.laporkampus.ui.DaftarViewModel
 import com.dimas.laporkampus.ui.DetailViewModel
@@ -57,7 +61,11 @@ fun contohLaporan(): List<Laporan> = listOf(
 )
 
 @Composable
-fun App(db: LaporKampusDb) {
+fun App(
+    db: LaporKampusDb,
+    pemberitahu: Pemberitahu = PemberitahuPalsu(),
+    penyediaLokasi: PenyediaLokasi = PenyediaLokasiPalsu(),
+) {
     MaterialTheme {
         // Database jadi satu sumber kebenaran. Jaringan cuma menyegarkan isinya.
         val sumber = remember {
@@ -106,12 +114,12 @@ fun App(db: LaporKampusDb) {
                 }
                 composable<RuteDetail> { e ->
                     val rute = e.toRoute<RuteDetail>()
-                    val vm = viewModel { DetailViewModel(rute.id, sumber) }
+                    val vm = viewModel { DetailViewModel(rute.id, sumber, pemberitahu) }
                     val state by vm.uiState.collectAsState()
                     LayarDetail(state, kembali = { nav.popBackStack() })
                 }
                 composable<RuteForm> {
-                    val vm = viewModel { FormLaporanViewModel(sumber, penyimpananDraf) }
+                    val vm = viewModel { FormLaporanViewModel(sumber, penyimpananDraf, penyediaLokasi) }
                     FormLaporanScreen(
                         vm = vm,
                         onSelesai = {

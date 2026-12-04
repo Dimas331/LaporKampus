@@ -30,6 +30,29 @@ saat mode pesawat. Jaringan hanya menyegarkan isi database.
 
 ![Mode pesawat, daftar terakhir tetap tampil](screenshot-p7-offline.png)
 
+## Fitur khusus platform
+
+Kebutuhan ditulis di `commonMain`, caranya ditulis per platform. Android memakai implementasi
+asli, desktop memakai versi sederhana supaya alurnya tetap bisa diuji.
+
+| Fitur | commonMain | Android | Desktop |
+| --- | --- | --- | --- |
+| Kamera | `rememberAmbilFoto` (expect composable, hasil `ByteArray?`) | izin `CAMERA` lalu `TakePicturePreview` | memilih berkas foto |
+| Lokasi | `PenyediaLokasi`, `gedungTerdekat` | `LocationManager` setelah izin lokasi | mengembalikan `null`, pilih manual |
+| Notifikasi | `Pemberitahu` | channel `status` + `NotificationCompat` | mencetak ke konsol |
+
+- Izin dideklarasikan di `androidApp/src/main/AndroidManifest.xml`: `CAMERA`,
+  `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `POST_NOTIFICATIONS`, dan `VIBRATE`.
+- Izin diminta saat tombolnya ditekan. Kalau ditolak, form tetap bisa dikirim tanpa foto,
+  lokasi diisi manual, dan status tetap terlihat di layar detail.
+- Setelah izin kamera ditolak, form menampilkan tombol **Buka Pengaturan**.
+- Implementasi dibuat di titik masuk: `MainActivity` dan `desktopApp/main.kt`, lalu diberikan
+  ke `App` lewat constructor.
+- Versi palsu `PemberitahuPalsu` dan `PenyediaLokasiPalsu` dipakai untuk pengujian tanpa
+  kamera atau GPS.
+
+![Form dengan tombol Ambil foto bukti dan Gedung terdekat](screenshot-p8-form.png)
+
 ## Peta navigasi
 
 ```

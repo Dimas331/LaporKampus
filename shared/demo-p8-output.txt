@@ -1,0 +1,12 @@
+-- gedungTerdekat contoh modul --
+posisi=(1.2, 2.4) -> GKU 2
+-- gedungTerdekat data kampus --
+posisi=Koordinat(lat=-5.3587, lon=105.3151) -> GKU 2
+-- penyedia lokasi palsu --
+sekarang()=Koordinat(lat=-5.3587, lon=105.3151)
+otomatis=GKU 2
+-- pemberitahu palsu --
+Laporan #7: Status berubah: Diproses oleh Pak Joko
+Laporan #7: Status berubah: Selesai
+-- getar --
+getar() dipanggil

@@ -19,6 +19,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dimas.laporkampus.platform.rememberAmbilFoto
+import com.dimas.laporkampus.platform.rememberBukaPengaturan
+import com.dimas.laporkampus.platform.rememberIzinLokasi
+import com.dimas.laporkampus.platform.rememberIzinNotifikasi
 
 @Composable
 fun FormLaporanScreen(
@@ -27,6 +31,18 @@ fun FormLaporanScreen(
     onBatal: () -> Unit = {},
 ) {
     val state by vm.uiState.collectAsState()
+
+    // Peluncur kamera dan izin dibuat di composable, lalu dipanggil tombol.
+    val ambilFoto = rememberAmbilFoto { vm.lampirkanFoto(it) }
+    val bukaPengaturan = rememberBukaPengaturan()
+    val mintaIzinLokasi = rememberIzinLokasi { vm.isiLokasiTerdekat() }
+    val mintaIzinNotifikasi = rememberIzinNotifikasi()
+
+    // Izin notifikasi diminta saat pengguna mulai menulis laporan pertama,
+    // bukan saat aplikasi baru dibuka.
+    LaunchedEffect(state.judul.isNotBlank()) {
+        if (state.judul.isNotBlank()) mintaIzinNotifikasi()
+    }
 
     // Begitu laporan terkirim, kembali otomatis ke daftar.
     // Efek samping aman ditaruh di LaunchedEffect, bukan di badan composable.
@@ -50,6 +66,22 @@ fun FormLaporanScreen(
         KolomTeks("Lokasi", state.lokasi, vm::ubahLokasi)
         KolomTeks("Deskripsi", state.deskripsi, vm::ubahDeskripsi, singleLine = false)
         Text("${state.judul.length} dari 40 karakter")
+
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = ambilFoto) { Text("Ambil foto bukti") }
+            OutlinedButton(onClick = mintaIzinLokasi) { Text("Gedung terdekat") }
+        }
+
+        state.foto?.let { Text("Foto terlampir, ${it.size / 1024} KB") }
+        if (state.izinFotoDitolak) {
+            Text("Izin kamera dimatikan. Tanpa foto, laporan tetap terkirim.")
+            bukaPengaturan?.let { buka ->
+                TextButton(onClick = buka) { Text("Buka Pengaturan") }
+            }
+        }
+        state.pesanInfo?.let {
+            Text(it, color = MaterialTheme.colorScheme.primary)
+        }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = vm::kirim, enabled = state.bisaKirim) {
