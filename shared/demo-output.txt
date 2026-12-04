@@ -1,0 +1,25 @@
+Bersamaan: 1553 ms
+Berurutan: 2520 ms
+async{}.await() satu baris (800): 1816 ms
+async{}.await() satu baris (1500): 2528 ms
+C1: Menunggu petugas
+C1: Ditangani Pak Joko
+C1: Selesai: Lampu proyektor diganti
+C2: Menunggu petugas
+C2: Ditangani Pak Joko
+C2: Selesai: Lampu proyektor diganti
+collect1: 3562 ms
+collect2: 3517 ms
+-- filter -> map --
+Notifikasi: Ditangani Pak Joko
+Notifikasi: Selesai: Lampu proyektor diganti
+-- SumberLaporanPalsu.pantau --
+Menunggu petugas | #7 Proyektor mati, GKU 1 R201
+Ditangani Pak Joko | #7 Proyektor mati, GKU 1 R201
+Selesai: Lampu proyektor diganti | #7 Proyektor mati, GKU 1 R201
+muatDetail: #7 Proyektor mati, GKU 1 R201
+NetworkResult: Berhasil: data laporan
+Latihan 1 (profil+postingan): 1031 ms
+-- Latihan 2 --
+Suhu 31 derajat, terlalu panas!
+Suhu 35 derajat, terlalu panas!
